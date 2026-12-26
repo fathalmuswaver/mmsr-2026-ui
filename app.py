@@ -57,11 +57,14 @@ SUMMARY_PATH = RESULTS_DIR / "summary.csv"
 def get_dataset():
     tracks = load_tracks(RETRIEVAL_DIR)
     genres = load_genres(tracks.index, RETRIEVAL_DIR)
-    album_col = tracks["album"] if "album" in tracks.columns else pd.Series("", index=tracks.index)
-    labels = (
-        tracks["artist"].astype(str) + " — " + tracks["song"].astype(str)
-        + "  [" + album_col.fillna("").astype(str) + "]"
-    ).tolist()
+    has_album = "album" in tracks.columns
+    labels = []
+    for _, row in tracks.iterrows():
+        album_val = str(row["album"]).strip() if has_album and pd.notna(row["album"]) else ""
+        if album_val and album_val.lower() != "nan":
+            labels.append(f"{row['artist']} — {row['song']}  [{album_val}]")
+        else:
+            labels.append(f"{row['artist']} — {row['song']}")
     return tracks, genres, labels
 
 @st.cache_data
@@ -95,6 +98,15 @@ def find_youtube_url(row):
             if val.startswith("http"):
                 return val
     return None
+
+def format_meta_line(row, pop_label="Pop"):
+    parts = []
+    album_val = str(row.get("album", "")).strip() if pd.notna(row.get("album", None)) else ""
+    if album_val and album_val.lower() != "nan":
+        parts.append(f"Album: {album_val}")
+    if "popularity" in row.index and pd.notna(row["popularity"]):
+        parts.append(f"{pop_label}: {row['popularity']:.0f}")
+    return " · ".join(parts)
 
 def render_genres_html(query_genres, track_genres):
     if not track_genres:
@@ -145,9 +157,11 @@ def render_system_column(system_name, query_id, query_pos, query_genres, k, defi
     for rank, (pos, score) in enumerate(zip(top_idx, top_scores), start=1):
         row = tracks.iloc[pos]
         g_html = render_genres_html(query_genres, genres.iloc[pos])
-        album = row.get("album", "")
-        pop_val = row.get("popularity", None)
-        pop_txt = f" · Pop: {pop_val:.0f}" if pd.notna(pop_val) else ""
+        meta_line = format_meta_line(row, pop_label="Pop")
+        meta_html = (
+            f"<div style='font-size:0.82rem; opacity:0.72; margin-bottom:6px;'>{meta_line}</div>"
+            if meta_line else ""
+        )
 
         st.markdown(f"""
         <div class="track-card">
@@ -155,9 +169,7 @@ def render_system_column(system_name, query_id, query_pos, query_genres, k, defi
             <div style="font-weight:600; font-size:0.98rem; margin-bottom:2px;">
                 {rank}. {row['artist']} — {row['song']}
             </div>
-            <div style="font-size:0.82rem; opacity:0.72; margin-bottom:6px;">
-                Album: {album}{pop_txt}
-            </div>
+            {meta_html}
             <div>{g_html}</div>
         </div>
         """, unsafe_allow_html=True)
@@ -187,8 +199,12 @@ summary_df = get_summary_table()
 # --- Sidebar Controls ---
 with st.sidebar:
     st.title("🎧 Controls")
-    query_label = st.selectbox("Search artist, song, or album", options=labels, index=0)
-    query_pos = labels.index(query_label)
+    query_pos = st.selectbox(
+        "Search artist, song, or album",
+        options=range(len(labels)),
+        format_func=lambda i: labels[i],
+        index=0,
+    )
     query_id = tracks.index[query_pos]
     query_track = tracks.iloc[query_pos]
     query_genres = genres.iloc[query_pos]
@@ -217,9 +233,9 @@ with st.container(border=True):
     with q_left:
         st.markdown("#### Now Querying")
         st.markdown(f"## {query_track['artist']} — {query_track['song']}")
-        album_txt = query_track.get("album", "")
-        pop_txt = f" · Popularity: {query_track['popularity']:.0f}" if "popularity" in query_track.index and pd.notna(query_track["popularity"]) else ""
-        st.markdown(f"**Album:** {album_txt}{pop_txt}")
+        meta_line = format_meta_line(query_track, pop_label="Popularity")
+        if meta_line:
+            st.markdown(meta_line)
         st.markdown(render_genres_html(query_genres, query_genres), unsafe_allow_html=True)
     with q_right:
         q_yt = find_youtube_url(query_track)
