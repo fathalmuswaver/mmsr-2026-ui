@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+src/mmsr/__init__.py
+src/mmsr/data.py
+src/mmsr/metrics.py
+src/mmsr/relevance.py
+src/mmsr/retrieval.py
+src/mmsr.egg-info/PKG-INFO
+src/mmsr.egg-info/SOURCES.txt
+src/mmsr.egg-info/dependency_links.txt
+src/mmsr.egg-info/requires.txt
+src/mmsr.egg-info/top_level.txt
+tests/test_core.py
