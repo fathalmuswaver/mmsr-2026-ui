@@ -198,7 +198,7 @@ summary_df = get_summary_table()
 
 # --- Sidebar Controls ---
 with st.sidebar:
-    st.title("🎧 Controls")
+    st.title("🎛️ Controls")
     query_pos = st.selectbox(
         "Search artist, song, or album",
         options=range(len(labels)),
