@@ -118,7 +118,7 @@ def render_genres_html(query_genres, track_genres):
     return "".join(html)
 
 def render_system_column(system_name, query_id, query_pos, query_genres, k, definition, tracks, genres, summary_df):
-    st.markdown(f"### 🔍 `{system_name}`")
+    st.markdown(f"### ⌕ `{system_name}`")
 
     # 1. Per-query metrics (from results/metrics/<system>_<def>_k<k>.csv)
     metrics_df = get_query_metrics(system_name, definition, k)
@@ -181,7 +181,7 @@ def render_system_column(system_name, query_id, query_pos, query_genres, k, defi
                 st.markdown(f"[Open on YouTube]({yt})")
 
 # --- Main App ---
-st.title("💿 MMSiR 2026: Multimodal Music Retrieval")
+st.title("💿 Multimodal Music Retrieval")
 
 try:
     tracks, genres, labels = get_dataset()
