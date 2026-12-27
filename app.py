@@ -10,7 +10,7 @@ from mmsr.relevance import DEFINITIONS
 # --- Page Config ---
 st.set_page_config(
     page_title="MMSiR 2026 | Music Retrieval Explorer",
-    page_icon="🎧",
+    page_icon="📀",
     layout="wide",
     initial_sidebar_state="expanded",
 )
