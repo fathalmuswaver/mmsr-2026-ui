@@ -181,7 +181,7 @@ def render_system_column(system_name, query_id, query_pos, query_genres, k, defi
                 st.markdown(f"[Open on YouTube]({yt})")
 
 # --- Main App ---
-st.title("🎵 MMSiR 2026: Multimodal Music Retrieval")
+st.title("💿 MMSiR 2026: Multimodal Music Retrieval")
 
 try:
     tracks, genres, labels = get_dataset()
